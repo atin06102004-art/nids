@@ -233,11 +233,71 @@ st.markdown(
     }}
     div[data-testid="stFileUploader"] section:hover {{ border-color: {INDIGO}; background: #f8f9ff; }}
     div[data-testid="stFileUploader"] section * {{ color: {TEXT}; }}
-    div[data-testid="stDataFrame"] {{ border: 1px solid {BORDER}; border-radius: 12px; overflow: hidden; }}
-    div[data-testid="stExpander"] {{
-        border: 1px solid {BORDER}; border-radius: 12px; background: {SURFACE};
+    /* Expanders: force light header + body */
+    div[data-testid="stExpander"], div[data-testid="stExpander"] details {{
+        border: 1px solid {BORDER} !important; border-radius: 12px !important;
+        background: {SURFACE} !important;
     }}
-    div[data-testid="stExpander"] summary, div[data-testid="stExpander"] summary * {{ color: {TEXT}; }}
+    div[data-testid="stExpander"] summary {{
+        background: {SURFACE} !important; border-radius: 12px;
+    }}
+    div[data-testid="stExpander"] summary:hover {{ background: {SURFACE_2} !important; }}
+    div[data-testid="stExpander"] summary, div[data-testid="stExpander"] summary * {{
+        color: {TEXT} !important; fill: {TEXT} !important;
+    }}
+
+    /* Uploaded-file chip */
+    div[data-testid="stFileUploaderFile"], div[data-testid="stFileUploaderFile"] > div {{
+        background: {SURFACE_2} !important; border-radius: 12px;
+    }}
+    div[data-testid="stFileUploaderFile"] *, div[data-testid="stFileUploaderFileName"] {{
+        color: {TEXT} !important;
+    }}
+    div[data-testid="stFileUploaderFile"] small {{ color: {MUTED} !important; }}
+    div[data-testid="stFileUploaderFileData"] svg, div[data-testid="stFileUploaderDeleteBtn"] svg {{
+        color: {INDIGO} !important; fill: {INDIGO} !important;
+    }}
+    div[data-testid="stFileUploaderDropzoneInstructions"] * {{ color: {MUTED} !important; }}
+    div[data-testid="stFileUploader"] button {{
+        background: {SURFACE} !important; color: {TEXT} !important; border: 1px solid {BORDER} !important;
+    }}
+
+    /* Dropdown menus, number-input steppers, code blocks, alerts */
+    [data-baseweb="popover"] ul, [data-baseweb="popover"] [role="listbox"],
+    [data-baseweb="menu"] {{ background: {SURFACE} !important; }}
+    [data-baseweb="popover"] li, [data-baseweb="popover"] li * {{ color: {TEXT} !important; }}
+    [data-baseweb="popover"] li:hover {{ background: {SURFACE_2} !important; }}
+    .stApp [data-testid="stNumberInput"] button {{
+        background: {SURFACE_2} !important; color: {TEXT} !important; border-color: {BORDER} !important;
+    }}
+    .stApp pre, .stApp [data-testid="stCode"] pre, .stApp [data-testid="stCodeBlock"] pre {{
+        background: {SURFACE_2} !important; border: 1px solid {BORDER}; border-radius: 12px;
+    }}
+    .stApp pre code, .stApp pre code span {{ color: {TEXT} !important; }}
+    .stApp [data-testid="stAlert"] * {{ color: {TEXT}; }}
+    .stApp [data-testid="stRadio"] label p {{ color: {TEXT} !important; }}
+
+    /* Custom HTML tables (replace dark canvas dataframes) */
+    .tbl-wrap {{
+        overflow-x: auto; border: 1px solid {BORDER}; border-radius: 12px; background: {SURFACE};
+    }}
+    table.nids-table {{ border-collapse: collapse; width: 100%; font-size: .85rem; }}
+    table.nids-table th {{
+        background: {SURFACE_2}; color: {MUTED}; text-align: right; font-weight: 700;
+        font-size: .72rem; letter-spacing: .06em; text-transform: uppercase;
+        padding: .6rem .8rem; border-bottom: 1px solid {BORDER}; white-space: nowrap;
+    }}
+    table.nids-table th:first-child {{ text-align: left; }}
+    table.nids-table td {{
+        padding: .55rem .8rem; color: {TEXT}; text-align: right; white-space: nowrap;
+        border-bottom: 1px solid {BORDER}; font-family: 'JetBrains Mono', monospace;
+    }}
+    table.nids-table td:first-child, table.nids-table tbody th {{
+        text-align: left; font-family: 'Inter', sans-serif; font-weight: 600; color: {TEXT};
+        background: {SURFACE}; text-transform: none; letter-spacing: 0; font-size: .85rem;
+    }}
+    table.nids-table tbody tr:last-child td, table.nids-table tbody tr:last-child th {{ border-bottom: none; }}
+    table.nids-table tbody tr:hover td, table.nids-table tbody tr:hover th {{ background: #f8f9ff; }}
     code {{ font-family: 'JetBrains Mono', monospace !important; }}
     hr {{ border-color: {BORDER}; }}
     </style>
@@ -252,6 +312,16 @@ def section_header(num, title, sub=""):
         f'<div class="title">{title}</div><div class="sub">{sub}</div></div>',
         unsafe_allow_html=True,
     )
+
+
+def html_table(df, index=True):
+    """Light-themed table. Streamlit's st.dataframe draws on a canvas that
+    follows the viewer's own dark/light setting, so we render HTML instead."""
+    html = df.rename_axis(None).to_html(
+        classes="nids-table", border=0, index=index,
+        float_format=lambda x: f"{x:.4f}", escape=True,
+    )
+    st.markdown(f'<div class="tbl-wrap">{html}</div>', unsafe_allow_html=True)
 
 
 def is_benign(label):
@@ -369,7 +439,7 @@ st.sidebar.markdown(
 )
 st.sidebar.markdown('<div class="side-label">Benchmarks</div>', unsafe_allow_html=True)
 with st.sidebar.expander("Full model comparison"):
-    st.dataframe(comparison_df.set_index("model"))
+    html_table(comparison_df.set_index("model"))
 
 # --- Top KPI strip ---
 k1, k2, k3, k4 = st.columns(4)
@@ -461,7 +531,7 @@ if raw_record is None:
     st.stop()
 
 with st.expander("Raw input record", expanded=False):
-    st.dataframe(raw_record)
+    html_table(raw_record, index=False)
 
 # --- Transform using the SAME pipeline the model was trained on ---
 processed_record = transform_raw_dataframe(raw_record, dataset)

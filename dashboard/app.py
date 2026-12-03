@@ -262,6 +262,44 @@ st.markdown(
         background: {SURFACE} !important; color: {TEXT} !important; border: 1px solid {BORDER} !important;
     }}
 
+    /* Broad override: nothing inside the dropzone may keep a dark fill,
+       whatever Streamlit version / internal element names are in use */
+    div[data-testid="stFileUploader"] section *:not(button):not(svg):not(path):not(rect) {{
+        background-color: transparent !important; color: {TEXT} !important;
+    }}
+    div[data-testid="stFileUploader"] section small,
+    div[data-testid="stFileUploader"] section [data-testid="stFileUploaderDropzoneInstructions"] * {{
+        color: {MUTED} !important;
+    }}
+    div[data-testid="stFileUploader"] div[data-testid="stFileUploaderFile"] {{
+        background-color: {SURFACE_2} !important; border: 1px solid {BORDER}; border-radius: 12px;
+    }}
+    div[data-testid="stFileUploader"] section button {{
+        background-color: {SURFACE} !important; color: {TEXT} !important;
+        border: 1px solid {BORDER} !important;
+    }}
+    div[data-testid="stFileUploader"] section button svg {{ color: {TEXT} !important; fill: {TEXT} !important; }}
+
+    /* Streamlit's own alert boxes (info / warning / error / success) */
+    div[data-testid="stAlert"], div[data-testid="stAlertContainer"],
+    div[data-testid="stNotification"] {{
+        background-color: #eef2ff !important; border: 1px solid #c7d2fe !important;
+        border-radius: 12px !important;
+    }}
+    div[data-testid="stAlert"] *, div[data-testid="stAlertContainer"] *,
+    div[data-testid="stNotification"] * {{
+        background-color: transparent !important; color: {TEXT} !important;
+    }}
+
+    /* Callout boxes drawn by the app itself */
+    .callout {{
+        display: flex; gap: .8rem; align-items: flex-start; padding: 1rem 1.2rem;
+        border-radius: 14px; border: 1px solid #c7d2fe; background: #eef2ff; margin: .6rem 0;
+    }}
+    .callout .ic {{ font-size: 1.2rem; line-height: 1.4; }}
+    .callout .tx {{ color: {TEXT}; font-size: .95rem; line-height: 1.5; }}
+    .callout.error {{ background: #fff1f2; border-color: #fecdd3; }}
+
     /* Dropdown menus, number-input steppers, code blocks, alerts */
     [data-baseweb="popover"] ul, [data-baseweb="popover"] [role="listbox"],
     [data-baseweb="menu"] {{ background: {SURFACE} !important; }}
@@ -322,6 +360,16 @@ def html_table(df, index=True):
         float_format=lambda x: f"{x:.4f}", escape=True,
     )
     st.markdown(f'<div class="tbl-wrap">{html}</div>', unsafe_allow_html=True)
+
+
+def callout(text, kind="info"):
+    """Light-themed message box (st.info/st.error follow the viewer's dark mode)."""
+    icon = "⚠️" if kind == "error" else "ℹ️"
+    st.markdown(
+        f'<div class="callout {kind}"><div class="ic">{icon}</div>'
+        f'<div class="tx">{text}</div></div>',
+        unsafe_allow_html=True,
+    )
 
 
 def is_benign(label):
@@ -494,7 +542,7 @@ if input_mode == "Upload CSV":
         uploaded_df = pd.read_csv(uploaded)
         missing = [c for c in feature_columns if c not in uploaded_df.columns]
         if missing:
-            st.error(f"Uploaded CSV is missing required columns: {missing}")
+            callout(f"Uploaded CSV is missing required columns: {missing}", "error")
             st.stop()
         row_idx = 0
         if len(uploaded_df) > 1:
@@ -527,7 +575,7 @@ else:  # Enter values manually
         raw_record = pd.DataFrame([values])[feature_columns]
 
 if raw_record is None:
-    st.info("Upload a CSV or submit the manual entry form above to classify a record.")
+    callout("Upload a CSV or submit the manual entry form above to classify a record.")
     st.stop()
 
 with st.expander("Raw input record", expanded=False):
@@ -624,7 +672,7 @@ with col2:
 # --- Explainability ---
 section_header(3, "Why did the model predict this?", "SHAP feature attribution")
 if best_model_name == "neural_net":
-    st.info(
+    callout(
         "SHAP explanation is only available for the tree-based models "
         "(Random Forest / XGBoost) via the fast TreeExplainer used in this "
         "project. The auto-selected best model is the neural network, so "

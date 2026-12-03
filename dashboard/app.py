@@ -36,19 +36,18 @@ MODELS_DIR = os.path.join(os.path.dirname(__file__), "..", "models")
 REPORTS_DIR = os.path.join(os.path.dirname(__file__), "..", "reports")
 
 # ----------------------------------------------------------------------------
-# Theme
+# Theme (light)
 # ----------------------------------------------------------------------------
-BG = "#070b14"
-SURFACE = "#0f1626"
-SURFACE_2 = "#151e33"
-BORDER = "#22304d"
-TEXT = "#e6edf7"
-MUTED = "#8b9bb8"
-CYAN = "#22d3ee"
-VIOLET = "#a78bfa"
-GREEN = "#34d399"
-RED = "#fb7185"
-AMBER = "#fbbf24"
+BG = "#f4f6fb"
+SURFACE = "#ffffff"
+SURFACE_2 = "#f1f4fa"
+BORDER = "#e1e7f0"
+TEXT = "#0f172a"
+MUTED = "#64748b"
+INDIGO = "#4f46e5"
+TEAL = "#0891b2"
+GREEN = "#059669"
+RED = "#e11d48"
 
 st.set_page_config(
     page_title="AI-Powered NIDS Dashboard",
@@ -62,73 +61,68 @@ st.markdown(
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
 
-    html, body, [class*="css"], .stApp {{
-        font-family: 'Inter', sans-serif;
-    }}
+    html, body, [class*="css"], .stApp {{ font-family: 'Inter', sans-serif; }}
     .stApp {{
         background:
-            radial-gradient(900px 500px at 10% -10%, rgba(34,211,238,0.10), transparent 60%),
-            radial-gradient(800px 500px at 100% 0%, rgba(167,139,250,0.10), transparent 60%),
+            radial-gradient(900px 480px at 8% -10%, rgba(79,70,229,0.10), transparent 60%),
+            radial-gradient(800px 480px at 100% 0%, rgba(8,145,178,0.10), transparent 60%),
             {BG};
         color: {TEXT};
     }}
+    /* Keep text readable even if the viewer's browser is in dark mode */
+    .stApp p, .stApp label, .stApp li, .stApp h1, .stApp h2, .stApp h3,
+    .stApp [data-testid="stWidgetLabel"], .stApp [data-testid="stMarkdownContainer"],
+    .stApp [data-testid="stCaptionContainer"] {{ color: {TEXT}; }}
+    .stApp [data-testid="stCaptionContainer"] {{ color: {MUTED}; }}
     #MainMenu, footer {{ visibility: hidden; }}
     header[data-testid="stHeader"] {{ background: transparent; }}
     .block-container {{ padding-top: 2rem; padding-bottom: 3rem; max-width: 1250px; }}
 
     /* ---- Hero ---- */
     .hero {{
-        position: relative;
-        padding: 2rem 2.2rem;
-        border-radius: 20px;
-        border: 1px solid {BORDER};
-        background: linear-gradient(135deg, rgba(34,211,238,0.12), rgba(167,139,250,0.10) 60%, rgba(15,22,38,0.9));
-        overflow: hidden;
-        margin-bottom: 1.6rem;
+        position: relative; overflow: hidden;
+        padding: 2.2rem 2.4rem; border-radius: 22px; margin-bottom: 1.6rem;
+        background: linear-gradient(120deg, {INDIGO} 0%, #6366f1 45%, {TEAL} 100%);
+        box-shadow: 0 18px 40px -18px rgba(79,70,229,0.55);
+    }}
+    .hero::before {{
+        content: ""; position: absolute; right: -80px; top: -80px; width: 320px; height: 320px;
+        border-radius: 50%; background: rgba(255,255,255,0.12);
     }}
     .hero::after {{
-        content: "";
-        position: absolute; inset: 0;
-        background-image: linear-gradient({BORDER}55 1px, transparent 1px),
-                          linear-gradient(90deg, {BORDER}55 1px, transparent 1px);
-        background-size: 38px 38px;
-        mask-image: linear-gradient(120deg, transparent 30%, black 100%);
-        -webkit-mask-image: linear-gradient(120deg, transparent 30%, black 100%);
-        opacity: 0.35;
-        pointer-events: none;
+        content: ""; position: absolute; right: 120px; bottom: -120px; width: 260px; height: 260px;
+        border-radius: 50%; background: rgba(255,255,255,0.08);
     }}
     .hero-inner {{ position: relative; z-index: 1; }}
     .hero-badge {{
         display: inline-flex; align-items: center; gap: .5rem;
-        font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
-        color: {CYAN}; background: rgba(34,211,238,0.10);
-        border: 1px solid rgba(34,211,238,0.35);
-        padding: .3rem .75rem; border-radius: 999px; margin-bottom: .9rem;
+        font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+        color: #ffffff; background: rgba(255,255,255,0.18);
+        border: 1px solid rgba(255,255,255,0.35);
+        padding: .3rem .8rem; border-radius: 999px; margin-bottom: .9rem;
     }}
     .pulse {{
-        width: 8px; height: 8px; border-radius: 50%; background: {GREEN};
-        box-shadow: 0 0 0 0 rgba(52,211,153,.7); animation: pulse 2s infinite;
+        width: 8px; height: 8px; border-radius: 50%; background: #6ee7b7;
+        animation: pulse 2s infinite;
     }}
     @keyframes pulse {{
-        0% {{ box-shadow: 0 0 0 0 rgba(52,211,153,.6); }}
-        70% {{ box-shadow: 0 0 0 10px rgba(52,211,153,0); }}
-        100% {{ box-shadow: 0 0 0 0 rgba(52,211,153,0); }}
+        0% {{ box-shadow: 0 0 0 0 rgba(110,231,183,.7); }}
+        70% {{ box-shadow: 0 0 0 10px rgba(110,231,183,0); }}
+        100% {{ box-shadow: 0 0 0 0 rgba(110,231,183,0); }}
     }}
-    .hero h1 {{
+    .stApp .hero h1 {{
         font-size: 2.3rem; font-weight: 800; line-height: 1.15; margin: 0 0 .5rem 0; padding: 0;
-        background: linear-gradient(90deg, #ffffff, {CYAN} 55%, {VIOLET});
-        -webkit-background-clip: text; background-clip: text; color: transparent;
+        color: #ffffff;
     }}
-    .hero p {{ color: {MUTED}; font-size: 1.02rem; margin: 0; max-width: 720px; }}
+    .stApp .hero p {{ color: rgba(255,255,255,0.88); font-size: 1.02rem; margin: 0; max-width: 700px; }}
 
     /* ---- Section headings ---- */
-    .section {{
-        display: flex; align-items: center; gap: .75rem; margin: 2.2rem 0 1rem 0;
-    }}
+    .section {{ display: flex; align-items: center; gap: .75rem; margin: 2.2rem 0 1rem 0; }}
     .section .num {{
         width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
-        font-weight: 700; font-size: .9rem; color: #04111a;
-        background: linear-gradient(135deg, {CYAN}, {VIOLET});
+        font-weight: 700; font-size: .9rem; color: #ffffff;
+        background: linear-gradient(135deg, {INDIGO}, {TEAL});
+        box-shadow: 0 6px 14px -6px rgba(79,70,229,.6);
     }}
     .section .title {{ font-size: 1.3rem; font-weight: 700; color: {TEXT}; }}
     .section .sub {{ color: {MUTED}; font-size: .9rem; margin-left: auto; }}
@@ -137,14 +131,14 @@ st.markdown(
     .card {{
         background: {SURFACE}; border: 1px solid {BORDER}; border-radius: 16px;
         padding: 1.2rem 1.4rem; height: 100%;
+        box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px -14px rgba(15,23,42,.12);
     }}
     .card-title {{
         font-size: .72rem; letter-spacing: .12em; text-transform: uppercase;
-        color: {MUTED}; font-weight: 600; margin-bottom: .5rem;
+        color: {MUTED}; font-weight: 700; margin-bottom: .5rem;
     }}
-    .card-value {{ font-size: 1.9rem; font-weight: 800; color: {TEXT}; line-height: 1.1; }}
+    .card-value {{ font-size: 1.8rem; font-weight: 800; color: {TEXT}; line-height: 1.1; }}
     .card-note {{ color: {MUTED}; font-size: .85rem; margin-top: .35rem; }}
-    .mono {{ font-family: 'JetBrains Mono', monospace; }}
 
     /* ---- Verdict banner ---- */
     .verdict {{
@@ -152,16 +146,17 @@ st.markdown(
         border: 1px solid; margin-bottom: 1rem;
     }}
     .verdict.safe {{
-        background: linear-gradient(135deg, rgba(52,211,153,0.16), rgba(15,22,38,0.9));
-        border-color: rgba(52,211,153,0.5);
+        background: linear-gradient(135deg, #ecfdf5, #ffffff);
+        border-color: #a7f3d0;
+        box-shadow: 0 12px 30px -18px rgba(5,150,105,.5);
     }}
     .verdict.threat {{
-        background: linear-gradient(135deg, rgba(251,113,133,0.20), rgba(15,22,38,0.9));
-        border-color: rgba(251,113,133,0.55);
-        box-shadow: 0 0 40px rgba(251,113,133,0.12);
+        background: linear-gradient(135deg, #fff1f2, #ffffff);
+        border-color: #fecdd3;
+        box-shadow: 0 12px 30px -18px rgba(225,29,72,.55);
     }}
     .verdict .icon {{ font-size: 2.6rem; }}
-    .verdict .label {{ font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }}
+    .verdict .label {{ font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; }}
     .verdict.safe .label {{ color: {GREEN}; }}
     .verdict.threat .label {{ color: {RED}; }}
     .verdict .name {{ font-size: 2rem; font-weight: 800; color: {TEXT}; line-height: 1.15; }}
@@ -179,27 +174,28 @@ st.markdown(
         border-radius: 999px; border: 1px solid {BORDER}; color: {MUTED}; background: {SURFACE_2};
         margin-right: .35rem;
     }}
-    .pill.cyan {{ color: {CYAN}; border-color: rgba(34,211,238,.4); background: rgba(34,211,238,.08); }}
+    .pill.indigo {{ color: {INDIGO}; border-color: #c7d2fe; background: #eef2ff; }}
+    .pill.red {{ color: {RED}; border-color: #fecdd3; background: #fff1f2; }}
 
     /* ---- Sidebar ---- */
     section[data-testid="stSidebar"] {{
-        background: linear-gradient(180deg, #0b1220, #080d18);
-        border-right: 1px solid {BORDER};
+        background: {SURFACE}; border-right: 1px solid {BORDER};
     }}
     .brand {{ display: flex; align-items: center; gap: .7rem; margin-bottom: 1.2rem; }}
     .brand .logo {{
         width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 1.4rem;
-        background: linear-gradient(135deg, {CYAN}, {VIOLET});
+        background: linear-gradient(135deg, {INDIGO}, {TEAL});
+        box-shadow: 0 8px 16px -8px rgba(79,70,229,.7);
     }}
     .brand .t1 {{ font-weight: 800; font-size: 1.05rem; color: {TEXT}; line-height: 1.1; }}
     .brand .t2 {{ color: {MUTED}; font-size: .75rem; }}
     .side-label {{
         font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: {MUTED};
-        font-weight: 600; margin: 1.1rem 0 .4rem 0;
+        font-weight: 700; margin: 1.1rem 0 .4rem 0;
     }}
     .model-box {{
-        border: 1px solid rgba(34,211,238,.35); border-radius: 14px; padding: 1rem;
-        background: linear-gradient(160deg, rgba(34,211,238,.10), rgba(167,139,250,.06));
+        border: 1px solid #c7d2fe; border-radius: 14px; padding: 1rem;
+        background: linear-gradient(160deg, #eef2ff, #ecfeff);
     }}
     .model-box .name {{ font-size: 1.15rem; font-weight: 800; color: {TEXT}; }}
     .model-box .row {{ display: flex; justify-content: space-between; color: {MUTED}; font-size: .85rem; margin-top: .45rem; }}
@@ -208,31 +204,40 @@ st.markdown(
     /* ---- Native widgets ---- */
     div[data-testid="stForm"] {{
         background: {SURFACE}; border: 1px solid {BORDER}; border-radius: 16px; padding: 1.2rem 1.4rem;
+        box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px -14px rgba(15,23,42,.12);
     }}
-    .stButton > button, .stDownloadButton > button, div[data-testid="stFormSubmitButton"] > button {{
+    .stApp input, .stApp textarea, .stApp [data-baseweb="select"] > div,
+    .stApp [data-baseweb="input"], .stApp [data-baseweb="base-input"] {{
+        background-color: {SURFACE} !important; color: {TEXT} !important;
+        border-color: {BORDER} !important;
+    }}
+    .stApp [data-baseweb="select"] * {{ color: {TEXT} !important; }}
+    .stButton > button, .stDownloadButton > button {{
         border-radius: 12px; font-weight: 600; border: 1px solid {BORDER};
-        background: {SURFACE_2}; color: {TEXT}; transition: all .2s ease;
+        background: {SURFACE}; color: {TEXT}; transition: all .2s ease;
     }}
-    .stButton > button:hover, .stDownloadButton > button:hover,
-    div[data-testid="stFormSubmitButton"] > button:hover {{
-        border-color: {CYAN}; color: {CYAN}; transform: translateY(-1px);
-        box-shadow: 0 6px 20px rgba(34,211,238,.15);
+    .stButton > button:hover, .stDownloadButton > button:hover {{
+        border-color: {INDIGO}; color: {INDIGO}; transform: translateY(-1px);
+        box-shadow: 0 8px 20px -10px rgba(79,70,229,.45);
     }}
     div[data-testid="stFormSubmitButton"] > button {{
-        background: linear-gradient(135deg, {CYAN}, {VIOLET}); color: #04111a; border: none;
+        border-radius: 12px; font-weight: 700; border: none; color: #ffffff;
+        background: linear-gradient(135deg, {INDIGO}, {TEAL});
+        box-shadow: 0 10px 22px -10px rgba(79,70,229,.7); transition: all .2s ease;
     }}
-    div[data-testid="stFormSubmitButton"] > button:hover {{ color: #04111a; filter: brightness(1.08); }}
+    div[data-testid="stFormSubmitButton"] > button:hover {{
+        color: #ffffff; filter: brightness(1.07); transform: translateY(-1px);
+    }}
     div[data-testid="stFileUploader"] section {{
-        background: {SURFACE}; border: 1.5px dashed {BORDER}; border-radius: 16px;
+        background: {SURFACE}; border: 1.5px dashed #c3cde0; border-radius: 16px;
     }}
-    div[data-testid="stFileUploader"] section:hover {{ border-color: {CYAN}; }}
+    div[data-testid="stFileUploader"] section:hover {{ border-color: {INDIGO}; background: #f8f9ff; }}
+    div[data-testid="stFileUploader"] section * {{ color: {TEXT}; }}
     div[data-testid="stDataFrame"] {{ border: 1px solid {BORDER}; border-radius: 12px; overflow: hidden; }}
-    div[data-testid="stExpander"] {{ border: 1px solid {BORDER}; border-radius: 12px; background: {SURFACE}; }}
-    .stTabs [data-baseweb="tab-list"] {{ gap: .4rem; border-bottom: 1px solid {BORDER}; }}
-    .stTabs [data-baseweb="tab"] {{
-        border-radius: 10px 10px 0 0; padding: .6rem 1.1rem; font-weight: 600; color: {MUTED};
+    div[data-testid="stExpander"] {{
+        border: 1px solid {BORDER}; border-radius: 12px; background: {SURFACE};
     }}
-    .stTabs [aria-selected="true"] {{ color: {CYAN}; }}
+    div[data-testid="stExpander"] summary, div[data-testid="stExpander"] summary * {{ color: {TEXT}; }}
     code {{ font-family: 'JetBrains Mono', monospace !important; }}
     hr {{ border-color: {BORDER}; }}
     </style>
@@ -506,7 +511,7 @@ with col1:
             <div class="card-value">{confidence * 100:.1f}%</div>
             <div class="meter"><div style="width:{confidence * 100:.1f}%;background:{meter_color}"></div></div>
             <div style="height:.9rem"></div>
-            <span class="pill cyan">{best_model_name}</span>
+            <span class="pill indigo">{best_model_name}</span>
             <span class="pill">{DATASET_LABELS.get(dataset, dataset)}</span>
             <div style="height:.6rem"></div>
             {runner_html}
@@ -534,7 +539,7 @@ with col2:
             color=alt.condition(
                 alt.datum.predicted,
                 alt.value(RED if not benign else GREEN),
-                alt.value(CYAN),
+                alt.value("#a5b4fc"),
             ),
             tooltip=[alt.Tooltip("class:N"), alt.Tooltip("probability:Q", format=".2%")],
         )
@@ -572,7 +577,7 @@ else:
     fig, ax = plt.subplots(figsize=(8, 4.6))
     fig.patch.set_facecolor(SURFACE)
     ax.set_facecolor(SURFACE)
-    colors = [RED if v > 0 else CYAN for v in contributions.values]
+    colors = [RED if v > 0 else INDIGO for v in contributions.values]
     ax.barh(contributions.index[::-1], contributions.values[::-1],
             color=colors[::-1], height=0.62)
     ax.axvline(0, color=MUTED, linewidth=0.8)
@@ -580,7 +585,7 @@ else:
     ax.set_title(f"Top features driving '{pred_label}' classification",
                  color=TEXT, fontsize=11, fontweight="bold", loc="left", pad=12)
     ax.tick_params(colors=TEXT, labelsize=9)
-    ax.grid(axis="x", color=BORDER, linewidth=0.6, alpha=0.7)
+    ax.grid(axis="x", color=BORDER, linewidth=0.8)
     ax.set_axisbelow(True)
     for spine in ax.spines.values():
         spine.set_visible(False)
@@ -589,7 +594,7 @@ else:
     plt.close(fig)
 
     st.markdown(
-        f'<span class="pill" style="color:{RED};border-color:{RED}66">● Pushes toward predicted class</span>'
-        f'<span class="pill cyan">● Pushes away from it</span>',
+        '<span class="pill red">● Pushes toward predicted class</span>'
+        '<span class="pill indigo">● Pushes away from it</span>',
         unsafe_allow_html=True,
     )
